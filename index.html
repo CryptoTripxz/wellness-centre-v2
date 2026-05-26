@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wellness Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;700&family=Syne:wght@700;800&family=Cinzel:wght@400;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:#0A0C10;}
+:root{
+  --vi:#7C3AED;--vi2:#9D60FF;--vi-pale:rgba(124,58,237,0.10);--vi-glow:rgba(124,58,237,0.30);
+  --au:#C49820;--au2:#E8B830;--au-pale:rgba(196,152,32,0.10);--au-glow:rgba(196,152,32,0.30);
+  --sa:#1A6FC4;--sa2:#3B8EE8;--sa-pale:rgba(26,111,196,0.10);--sa-glow:rgba(26,111,196,0.28);
+  --em:#15A854;--em2:#1DB860;--em-pale:rgba(21,168,84,0.10);--em-glow:rgba(21,168,84,0.28);
+  --tc:#0D9B8A;--tc2:#14C4AF;--tc-pale:rgba(13,155,138,0.10);--tc-glow:rgba(13,155,138,0.28);
+  --sp:#7B4FD4;--sp2:#A78BFA;--sp-pale:rgba(123,79,212,0.12);--sp-glow:rgba(123,79,212,0.32);
+  --ro:#E8547A;--ro2:#FF7A9A;--ro-pale:rgba(232,84,122,0.10);
+  --am:#E65C00;--am2:#FF8C00;
+  --t1:#1A1E2E;--t2:#3D4460;--t3:#7A82A8;--t4:#C0C8E8;
+  --bg:#F4FAF6;--card:#FFFFFF;
+  --sh:0 2px 16px rgba(0,0,0,0.07),0 1px 0 rgba(255,255,255,0.9);
+}
+body{background:#0A0C10;}
+#app{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;background:#0A0C10;display:flex;flex-direction:column;overflow:hidden;}
+#sbar{flex-shrink:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,0.07);z-index:100;background:rgba(10,12,28,0.98);}
+.sbar-time{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:rgba(255,255,255,0.88);}
+#action-bar{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(10,12,28,0.98);border-bottom:1px solid rgba(255,255,255,0.06);}
+.ab-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-right:auto;}
+#sc{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:20px;}
+#sc::-webkit-scrollbar{display:none;}
+
+/* WELLNESS SCREEN */
+#sc-health{background:linear-gradient(135deg,rgba(21,168,84,0.12) 0%,rgba(124,58,237,0.08) 50%,rgba(26,111,196,0.10) 100%),#0A0C10;}
+
+/* HEADER */
+.hiw-brand{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;}
+.hiw-logo{display:flex;align-items:center;gap:8px;}
+.hiw-gem{width:33px;height:33px;border-radius:11px;background:linear-gradient(135deg,var(--em2),var(--em));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 14px var(--em-glow);animation:gemPulse 3s ease-in-out infinite;}
+@keyframes gemPulse{0%,100%{box-shadow:0 4px 14px var(--em-glow);}50%{box-shadow:0 4px 14px var(--em-glow),0 0 0 5px rgba(21,168,84,0.07);}}
+.hiw-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:rgba(220,230,255,0.92);}
+.hiw-sub{font-size:9px;color:rgba(200,190,255,0.45);}
+.hiw-wallet{background:linear-gradient(135deg,rgba(255,248,200,0.96),rgba(255,255,255,0.88));border:1.5px solid rgba(196,152,32,0.26);border-radius:100px;padding:5px 11px 5px 8px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(196,152,32,0.20);}
+.hiw-coin{font-size:19px;animation:coinSpin 5s linear infinite;}
+@keyframes coinSpin{0%,70%,100%{transform:rotateY(0);}40%{transform:rotateY(180deg) scaleX(-1);}}
+.hiw-coin-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--au);}
+
+/* TAB MANAGEMENT */
+.tabs-container{padding:0;}
+.tab-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.08);border-radius:16px;margin:10px 14px;cursor:pointer;user-select:none;border:1.5px solid rgba(255,255,255,0.10);}
+.tab-header.active{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(157,96,255,0.10));border-color:rgba(124,58,237,0.25);}
+.tab-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;letter-spacing:0.08em;color:rgba(220,230,255,0.92);text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.tab-chev{font-size:12px;color:rgba(200,190,255,0.45);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);}
+.tab-header.collapsed .tab-chev{transform:rotate(-90deg);}
+.tab-content{max-height:none;opacity:1;overflow:hidden;transition:max-height 0.3s cubic-bezier(0.4,0,0.2,1),opacity 0.25s;}
+.tab-content.collapsed{max-height:0!important;opacity:0;pointer-events:none;}
+
+/* JOY TAB */
+.res-card{margin:6px 14px 0;background:rgba(255,255,255,0.85);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);border:1px solid rgba(0,0,0,0.06);}
+.res-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.res-title{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--t1);}
+.res-pct{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--em);}
+.res-bar{height:9px;background:rgba(0,0,0,0.06);border-radius:5px;overflow:hidden;position:relative;margin-bottom:9px;}
+.res-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--em),var(--em2),#2ECC71);box-shadow:0 0 12px var(--em-glow);transition:width 0.6s;}
+.res-hearts{display:flex;align-items:center;gap:6px;}
+.h-full{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:linear-gradient(135deg,rgba(255,182,193,0.75),rgba(255,255,255,0.88));border:1.5px solid rgba(232,84,122,0.30);animation:heartBeat 1.5s ease-in-out infinite;}
+@keyframes heartBeat{0%,100%{transform:scale(1);}14%{transform:scale(1.22);}28%{transform:scale(1);}42%{transform:scale(1.14);}}
+.h-empty{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(0,0,0,0.05);border:1.5px solid rgba(0,0,0,0.09);opacity:0.4;}
+.fire-badge{margin-left:auto;background:linear-gradient(135deg,rgba(255,140,0,0.15),rgba(241,196,15,0.12));border:1px solid rgba(255,140,0,0.24);border-radius:100px;padding:5px 12px;font-family:'DM Mono',monospace;font-size:9px;color:var(--am);}
+.joy-act-row{display:flex;gap:8px;padding:8px 14px 0;}
+.joy-act-btn{flex:1;border:none;cursor:pointer;border-radius:16px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;transition:transform 0.15s;-webkit-tap-highlight-color:transparent;}
+.joy-act-btn:active{transform:scale(0.92);}
+.jab-log{background:linear-gradient(135deg,rgba(255,200,180,0.20),rgba(244,201,93,0.14));color:#C8776B;border:1.5px solid rgba(232,168,156,0.32);}
+.jab-breathe{background:linear-gradient(135deg,rgba(34,120,196,0.12),rgba(46,204,113,0.10));color:var(--sa);border:1.5px solid rgba(34,120,196,0.22);}
+.jab-vibe{background:linear-gradient(135deg,rgba(139,92,246,0.12),rgba(196,152,32,0.10));color:var(--vi);border:1.5px solid rgba(139,92,246,0.22);}
+.joy-act-ico{font-size:22px;display:block;}
+.therm-card{background:#fff;border-radius:20px;margin:8px 14px 0;padding:14px;box-shadow:var(--sh);border:1px solid rgba(232,168,156,0.18);}
+.therm-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.therm-title{font-size:13px;font-weight:700;color:var(--t1);}
+.therm-date{font-size:10px;font-weight:600;color:var(--t3);background:var(--em-pale);border-radius:12px;padding:2px 9px;}
+.therm-body{display:flex;align-items:flex-end;gap:12px;}
+.therm-visual{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.therm-tube{width:20px;height:100px;background:rgba(0,0,0,0.05);border-radius:10px 10px 0 0;overflow:hidden;position:relative;border:1.5px solid rgba(232,168,156,0.22);}
+.therm-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#E8A89C,#F4C95D 60%,#FFD700 100%);transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);}
+.therm-shine{position:absolute;top:5px;left:3px;width:4px;height:26px;background:rgba(255,255,255,0.3);border-radius:3px;}
+.therm-bulb-wrap{margin-top:-1px;}
+.therm-bulb{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E8A89C,#F4C95D);border:2px solid rgba(232,168,156,0.28);box-shadow:0 0 10px rgba(232,168,156,0.5);transition:all 0.7s;}
+.therm-scale{display:flex;flex-direction:column;justify-content:space-between;height:100px;margin-left:4px;}
+.therm-mark{display:flex;align-items:center;gap:4px;}
+.therm-tick{width:8px;height:1.5px;background:rgba(0,0,0,0.12);border-radius:2px;transition:all 0.3s;}
+.therm-mark-lbl{font-size:9.5px;color:var(--t3);white-space:nowrap;transition:all 0.3s;}
+.therm-mark.active .therm-tick{background:var(--ro);width:12px;}
+.therm-mark.active .therm-mark-lbl{color:var(--ro);font-weight:700;}
+.therm-right{flex:1;min-width:0;}
+.therm-score-row{display:flex;align-items:baseline;gap:3px;margin-bottom:1px;}
+.therm-score-num{font-family:'Fredoka One',cursive;font-size:42px;line-height:1;color:var(--au2);transition:color 0.5s;}
+.therm-score-unit{font-size:11px;color:var(--t3);font-weight:600;}
+.therm-level-name{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;}
+.therm-level-msg{font-size:11px;color:var(--t2);line-height:1.5;}
+.therm-week{display:flex;align-items:flex-end;gap:3px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(0,0,0,0.06);}
+.therm-wday{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;}
+.therm-wbar-wrap{width:100%;height:28px;background:rgba(0,0,0,0.05);border-radius:3px 3px 2px 2px;overflow:hidden;display:flex;align-items:flex-end;}
+.therm-wbar{width:100%;background:linear-gradient(0deg,#E8A89C,#F4C95D);border-radius:3px 3px 2px 2px;transition:height 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+.therm-wlbl{font-size:8px;color:var(--t3);font-weight:600;}
+.therm-wval{font-size:7.5px;color:var(--t2);font-weight:700;}
+.joy-mood-row{display:flex;justify-content:space-between;padding:0 2px;margin-bottom:9px;}
+.joy-mood-btn{font-size:20px;padding:3px;border:none;background:none;cursor:pointer;border-radius:7px;opacity:0.4;transition:all 0.2s;}
+.joy-mood-btn.active{opacity:1;transform:scale(1.25);}
+.joy-tags-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+.joy-tag{padding:4px 10px;border-radius:100px;font-size:10px;font-weight:600;border:1.5px solid;cursor:pointer;transition:all 0.2s;}
+.joy-tag.active{color:#fff!important;}
+.habit-row{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0;}
+.habit-chip{display:flex;align-items:center;gap:4px;padding:6px 11px;border-radius:100px;background:rgba(0,0,0,0.04);border:1.5px solid rgba(0,0,0,0.09);cursor:pointer;transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);font-size:11px;font-weight:600;color:var(--t2);}
+.habit-chip.done{background:var(--em-pale);border-color:rgba(21,168,84,0.28);color:var(--em);}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid rgba(0,0,0,0.06);margin:0 14px 10px;padding:12px;}
+.je-card{background:var(--card);border-radius:20px;margin:8px 14px 10px;box-shadow:var(--sh);border:1px solid rgba(0,0,0,0.06);overflow:hidden;}
+.je-card-hdr{padding:10px 13px 0;font-size:12.5px;font-weight:700;color:var(--t1);}
+.je-ta{width:100%;padding:8px 13px;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--t1);background:transparent;min-height:75px;line-height:1.6;}
+.je-ta::placeholder{color:var(--t4);font-style:italic;}
+.je-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-top:1px solid rgba(0,0,0,0.06);}
+.je-count{font-size:9px;color:var(--t3);font-family:'DM Mono',monospace;font-weight:600;}
+.je-save{background:linear-gradient(135deg,var(--em),var(--em2));color:#fff;border:none;border-radius:9px;padding:6px 14px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.je-entry{margin:0 14px 6px;padding:10px 12px;background:rgba(255,255,255,0.6);border-radius:14px;border:1px solid rgba(0,0,0,0.06);}
+.je-entry-date{font-size:9px;color:var(--t3);font-family:'DM Mono',monospace;font-weight:600;}
+.je-entry-text{font-size:11px;color:var(--t1);margin-top:4px;line-height:1.5;}
+.je-entries{display:flex;flex-direction:column;gap:5px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:12px;font-weight:700;color:var(--t2);margin:3px 14px 7px;}
+
+/* THERAPY TAB */
+.th-cat-tabs{display:flex;gap:8px;padding:8px 14px 8px;overflow-x:auto;scrollbar-width:none;flex-wrap:wrap;}
+.th-cat-tabs::-webkit-scrollbar{display:none;}
+.th-cat-btn{padding:8px 16px;border:1.5px solid rgba(124,58,237,0.25);border-radius:100px;background:rgba(124,58,237,0.08);color:var(--vi);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 0.22s;flex-shrink:0;}
+.th-cat-btn.active{background:linear-gradient(135deg,var(--vi),var(--vi2));border-color:var(--vi);color:#fff;}
+.th-cat-btn:active{transform:scale(0.90);}
+
+.th-panel{display:none;padding:0 14px 10px;}
+.th-panel.active{display:block;}
+
+.th-music-hero{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(157,96,255,0.10));border:1.5px solid rgba(124,58,237,0.22);border-radius:16px;padding:16px;margin-bottom:12px;}
+.th-freq-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--vi);margin-bottom:6px;}
+.th-freq-desc{font-size:11px;color:rgba(200,190,255,0.6);display:flex;align-items:center;gap:4px;margin-bottom:12px;}
+.th-progress{height:6px;background:rgba(124,58,237,0.15);border-radius:3px;margin-bottom:12px;overflow:hidden;}
+.th-progress-fill{height:100%;background:linear-gradient(90deg,var(--vi),var(--vi2));width:35%;transition:width 0.3s;}
+.th-controls{display:flex;align-items:center;justify-content:center;gap:12px;}
+.th-ctrl-btn{width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.15);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.th-ctrl-btn.play{width:56px;height:56px;background:linear-gradient(135deg,var(--vi),var(--vi2));font-size:24px;}
+.th-ctrl-btn:active{transform:scale(0.90);}
+
+.th-sounds-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.th-sound-card{background:rgba(255,255,255,0.8);border-radius:14px;padding:12px;text-align:center;cursor:pointer;transition:all 0.2s;border:1.5px solid rgba(124,58,237,0.1);}
+.th-sound-card:active{transform:scale(0.95);}
+.th-sound-card.active{background:rgba(124,58,237,0.15);border-color:var(--vi);}
+.th-sound-icon{font-size:28px;margin-bottom:6px;display:block;}
+.th-sound-name{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;}
+.th-sound-desc{font-size:9.5px;color:var(--t3);}
+
+.th-benefits{background:rgba(124,58,237,0.08);border:1.5px solid rgba(124,58,237,0.15);border-radius:14px;padding:12px;margin-top:12px;}
+.th-benefits-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--vi);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.th-benefits-text{font-size:11px;color:rgba(220,230,255,0.85);line-height:1.6;}
+
+.th-art-card{background:rgba(139,92,246,0.12);border:1.5px solid rgba(139,92,246,0.2);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;}
+.th-art-icon{font-size:48px;margin-bottom:12px;display:block;}
+.th-art-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:rgba(220,230,255,0.92);margin-bottom:8px;}
+.th-art-desc{font-size:11px;color:rgba(200,190,255,0.7);line-height:1.6;margin-bottom:12px;}
+.th-art-btn{width:100%;background:linear-gradient(135deg,var(--vi),var(--vi2));color:#fff;border:none;border-radius:10px;padding:11px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+
+/* HEALTH PROTOCOL STYLES */
+.hp-hero{margin:12px 14px 0;background:linear-gradient(135deg,#0a1a2a 0%,#0a120a 60%,#0d0a1a 100%);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px;position:relative;overflow:hidden;}
+.hp-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(0,230,118,0.06) 0%,transparent 60%);pointer-events:none;}
+.hp-hero-label{font-family:'DM Mono',monospace;font-size:9px;color:#00e676;letter-spacing:0.2em;margin-bottom:4px;}
+.hp-hero-time{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#00e676;letter-spacing:0.04em;line-height:1;margin-bottom:12px;}
+.hp-strip{display:flex;gap:8px;flex-wrap:wrap;}
+.hp-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:7px 12px;text-align:center;min-width:72px;}
+.hp-chip-val{font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:#00e676;line-height:1;}
+.hp-chip-lbl{font-size:9px;color:#7a8fa8;letter-spacing:0.08em;margin-top:2px;text-transform:uppercase;}
+.hp-edit-btn{position:absolute;top:12px;right:12px;font-size:11px;color:#7a8fa8;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:4px 11px;cursor:pointer;}
+.hp-edit-panel{margin:7px 14px;background:#0d1520;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:15px;display:none;}
+.hp-edit-panel.open{display:block;}
+.hp-ep-label{font-family:'DM Mono',monospace;font-size:9px;color:#00e676;letter-spacing:0.2em;margin-bottom:11px;}
+.hp-ep-row{display:flex;gap:7px;margin-bottom:9px;}
+.hp-ep-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;color:rgba(220,230,255,0.92);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;-webkit-appearance:none;}
+.hp-ep-input:focus{border-color:#00e676;}
+.hp-ep-actions{display:flex;gap:7px;margin-top:11px;}
+.hp-ep-btn{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;}
+.hp-ep-cancel{background:rgba(255,255,255,0.06);color:#7a8fa8;}
+.hp-ep-save{background:#00e676;color:#000;}
+.hp-sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 8px;}
+.hp-sec-hdr.collapsible{cursor:pointer;user-select:none;}
+.hp-sec-hdr.collapsible:active{opacity:0.75;}
+.hp-sec-chev{font-size:11px;color:#3a5244;margin-left:6px;transition:transform 0.25s cubic-bezier(.4,0,.2,1);flex-shrink:0;}
+.hp-sec-hdr.collapsed .hp-sec-chev{transform:rotate(-90deg);}
+.hp-sec-body{overflow:hidden;transition:max-height 0.32s cubic-bezier(.4,0,.2,1),opacity 0.25s;max-height:2000px;opacity:1;}
+.hp-sec-body.collapsed{max-height:0 !important;opacity:0;pointer-events:none;}
+.hp-sec-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.12em;color:rgba(220,230,255,0.92);text-transform:uppercase;}
+.hp-add-btn{font-size:11px;color:#00e676;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.25);border-radius:20px;padding:5px 13px;cursor:pointer;font-family:'DM Mono',monospace;}
+.hp-routine-list{padding:0 14px;display:flex;flex-direction:column;gap:7px;}
+.hp-routine-item{display:flex;align-items:center;gap:11px;background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:13px;cursor:pointer;transition:opacity 0.2s;position:relative;}
+.hp-routine-item.done{opacity:0.5;}
+.hp-routine-item.done::after{content:'';position:absolute;left:14px;right:14px;top:50%;height:1px;background:rgba(255,255,255,0.15);}
+.hp-ri-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:11px;color:#00e676;flex-shrink:0;transition:background 0.2s,border-color 0.2s;}
+.hp-routine-item.done .hp-ri-check{background:#00e676;border-color:#00e676;color:#000;}
+.hp-ri-icon{font-size:20px;flex-shrink:0;}
+.hp-ri-info{flex:1;min-width:0;}
+.hp-ri-name{font-size:14px;font-weight:500;color:rgba(220,230,255,0.92);}
+.hp-ri-time{font-family:'DM Mono',monospace;font-size:10px;color:#7a8fa8;margin-top:2px;}
+.hp-ri-actions{display:flex;gap:5px;}
+.hp-ri-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;}
+.hp-supp-grid{padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.hp-supp-card{background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:13px;}
+.hp-supp-icon{font-size:21px;margin-bottom:7px;}
+.hp-supp-name{font-size:13px;font-weight:500;color:rgba(220,230,255,0.92);}
+.hp-supp-dose{font-family:'DM Mono',monospace;font-size:10px;color:#7a8fa8;margin-top:2px;}
+.hp-supp-actions{display:flex;gap:4px;margin-top:9px;}
+.hp-supp-btn{flex:1;padding:5px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);font-size:11px;cursor:pointer;text-align:center;color:#7a8fa8;}
+.hp-ex-grid{padding:0 14px;display:flex;flex-direction:column;gap:7px;}
+.hp-ex-card{background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:13px;display:flex;align-items:center;gap:11px;}
+.hp-ex-icon{font-size:21px;flex-shrink:0;}
+.hp-ex-info{flex:1;min-width:0;}
+.hp-ex-name{font-size:14px;font-weight:500;color:rgba(220,230,255,0.92);}
+.hp-ex-meta{font-family:'DM Mono',monospace;font-size:10px;color:#7a8fa8;margin-top:2px;}
+.hp-meal-list{padding:0 14px;display:flex;flex-direction:column;gap:7px;}
+.hp-meal-card{background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:13px;display:flex;align-items:center;gap:11px;}
+.hp-meal-icon{font-size:21px;flex-shrink:0;}
+.hp-meal-info{flex:1;min-width:0;}
+.hp-meal-name{font-size:14px;font-weight:500;color:rgba(220,230,255,0.92);}
+.hp-meal-meta{font-family:'DM Mono',monospace;font-size:10px;color:#7a8fa8;margin-top:2px;}
+.hp-meal-time{font-family:'DM Mono',monospace;font-size:10px;color:#ffb300;margin-top:1px;}
+.hp-cal-section{padding:0 14px;}
+.hp-cal-bar-wrap{background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;margin-bottom:7px;}
+.hp-cal-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.hp-cal-label{font-family:'DM Mono',monospace;font-size:10px;color:#5a6472;letter-spacing:0.08em;}
+.hp-cal-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:#00e676;}
+.hp-cal-track{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.hp-cal-fill{height:100%;background:linear-gradient(90deg,#00e676,#ffb300);border-radius:3px;transition:width 0.4s ease;}
+.hp-cal-toggle{font-family:'DM Mono',monospace;font-size:10px;color:#ffb300;background:rgba(255,179,0,0.08);border:1px solid rgba(255,179,0,0.25);border-radius:20px;padding:5px 13px;cursor:pointer;}
+.hp-cal-log-list{display:flex;flex-direction:column;gap:5px;}
+.hp-cal-log-item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 11px;}
+.hp-cal-log-name{font-size:13px;color:rgba(220,230,255,0.92);}
+.hp-cal-log-meta{font-family:'DM Mono',monospace;font-size:10px;color:#7a8fa8;}
+.hp-cal-log-del{font-size:14px;color:#7a8fa8;cursor:pointer;padding:2px 6px;}
+.hp-recipe-list{padding:0 14px;display:flex;flex-direction:column;gap:8px;}
+.hp-recipe-card{background:#111820;border:1px solid rgba(255,255,255,0.07);border-radius:14px;overflow:hidden;transition:border-color 0.2s;}
+.hp-recipe-card.expanded{border-color:rgba(0,230,118,0.25);}
+.hp-recipe-head{display:flex;align-items:center;gap:11px;padding:13px;cursor:pointer;}
+.hp-recipe-head:active{opacity:0.82;}
+.hp-recipe-icon{font-size:24px;flex-shrink:0;}
+.hp-recipe-info{flex:1;min-width:0;}
+.hp-recipe-name{font-size:14px;font-weight:600;color:rgba(220,230,255,0.92);}
+.hp-recipe-meta{font-family:'DM Mono',monospace;font-size:9.5px;color:#7a8fa8;margin-top:2px;}
+.hp-recipe-chev{font-size:11px;color:#7a8fa8;transition:transform 0.25s;flex-shrink:0;}
+.hp-recipe-card.expanded .hp-recipe-chev{transform:rotate(180deg);}
+.hp-recipe-body{display:none;padding:0 13px 13px;border-top:1px solid rgba(255,255,255,0.06);}
+.hp-recipe-card.expanded .hp-recipe-body{display:block;}
+.hp-mealprep-wrap{padding:0 14px;margin-bottom:4px;}
+.hp-mealprep-card{background:#111820;border:1px solid rgba(255,179,0,0.12);border-radius:14px;padding:13px;}
+.hp-mealprep-title{font-family:'DM Mono',monospace;font-size:9px;color:#ffb300;letter-spacing:0.2em;margin-bottom:12px;}
+.hp-mealprep-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;}
+.hp-mealday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:9px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);cursor:pointer;transition:all 0.18s;}
+.hp-mealday.active{background:rgba(255,179,0,0.12);border-color:rgba(255,179,0,0.3);}
+.hp-mealday-abbr{font-family:'DM Mono',monospace;font-size:7.5px;color:#5a6472;text-transform:uppercase;letter-spacing:0.04em;}
+.hp-mealday.active .hp-mealday-abbr{color:#ffb300;}
+.hp-mealday-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.08);}
+.hp-mealday.active .hp-mealday-dot{background:#ffb300;}
+.hp-mealprep-slots{display:flex;flex-direction:column;gap:5px;}
+.hp-mealprep-slot{display:flex;align-items:center;gap:9px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:9px;border:1px solid rgba(255,255,255,0.05);}
+.hp-mealprep-slot-time{font-family:'DM Mono',monospace;font-size:9.5px;color:#5a6472;min-width:36px;flex-shrink:0;}
+.hp-mealprep-slot-name{font-size:12px;color:rgba(220,230,255,0.92);flex:1;}
+.hp-mealprep-slot-tag{font-size:9px;padding:2px 7px;border-radius:12px;background:rgba(255,179,0,0.08);border:1px solid rgba(255,179,0,0.18);color:#ffb300;flex-shrink:0;}
+.hp-shop-list-wrap{padding:0 14px;display:flex;flex-direction:column;gap:5px;}
+.hp-shop-summary-row{display:flex;align-items:center;justify-content:space-between;padding:0 14px;margin-bottom:6px;}
+.hp-shop-count{font-family:'DM Mono',monospace;font-size:9.5px;color:#3a5244;letter-spacing:0.08em;}
+.hp-shop-clear{font-family:'DM Mono',monospace;font-size:9px;color:#ffb300;border:1px solid rgba(255,179,0,0.2);border-radius:20px;padding:4px 11px;cursor:pointer;background:rgba(255,179,0,0.06);transition:all 0.15s;}
+.hp-shop-item{display:flex;align-items:center;gap:9px;background:#111820;border:1px solid rgba(255,255,255,0.06);border-radius:11px;padding:11px 13px;cursor:pointer;transition:all 0.18s;}
+.hp-shop-item.checked{opacity:0.42;}
+.hp-shop-tick{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:#00e676;flex-shrink:0;transition:all 0.2s;}
+.hp-shop-item.checked .hp-shop-tick{background:#00e676;border-color:#00e676;color:#000;}
+.hp-shop-item-body{flex:1;min-width:0;}
+.hp-shop-item-name{font-size:13px;color:rgba(220,230,255,0.92);line-height:1.3;}
+.hp-shop-item.checked .hp-shop-item-name{text-decoration:line-through;color:#5a6472;}
+.hp-shop-item-qty{font-family:'DM Mono',monospace;font-size:9.5px;color:#5a6472;margin-top:1px;}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;padding:10px 18px;border-radius:100px;font-size:12px;font-family:'DM Sans',sans-serif;z-index:99999;font-weight:600;animation:slideUp 0.3s ease-out;}
+@keyframes slideUp{from{transform:translateX(-50%) translateY(20px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- STATUS BAR -->
+  <div id="sbar">
+    <span class="sbar-time" id="sbar-time">9:41</span>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div id="action-bar">
+    <span class="ab-lbl">// wellness screen</span>
+  </div>
+
+  <!-- SCREEN AREA -->
+  <div id="sc">
+    <!-- WELLNESS -->
+    <div id="sc-health">
+      <div class="hiw-brand">
+        <div class="hiw-logo"><div class="hiw-gem">🌿</div><div><div class="hiw-name">Wellness</div><div class="hiw-sub">Joy · Therapy · Breathe · Vibe</div></div></div>
+        <div class="hiw-wallet"><span class="hiw-coin">🪙</span><div><div class="hiw-coin-val" id="hiw-xp">6,720</div><div style="font-size:7px;color:var(--t3);letter-spacing:1px">XP</div></div></div>
+      </div>
+
+      <!-- JOY TAB HEADER -->
+      <div class="tab-header active" id="tab-joy-header" onclick="toggleTab('joy')">
+        <div class="tab-title">💚 Joy</div>
+        <div class="tab-chev">▾</div>
+      </div>
+      <div class="tab-content active" id="tab-joy-content">
+        <div class="res-card">
+          <div class="res-row1"><span class="res-title">Daily Resilience · Bloom Boom! 🌸</span><span class="res-pct" id="res-pct">68%</span></div>
+          <div class="res-bar"><div class="res-fill" id="res-fill" style="width:68%"></div></div>
+          <div class="res-hearts">
+            <div class="h-full">❤️</div><div class="h-full">❤️</div><div class="h-full">❤️</div>
+            <div class="h-empty">🤍</div><div class="h-empty">🤍</div>
+            <div class="fire-badge">🔥 14-Day Fire!</div>
+          </div>
+        </div>
+        <div class="joy-act-row">
+          <button class="joy-act-btn jab-log" onclick="showToast('📖 Log Joy!')"><span class="joy-act-ico">📖</span>Log Joy</button>
+          <button class="joy-act-btn jab-breathe" onclick="showToast('🫁 Breathe!')"><span class="joy-act-ico">🫁</span>Breathe</button>
+          <button class="joy-act-btn jab-vibe" onclick="showToast('🎙️ Vibe!')"><span class="joy-act-ico">🎙️</span>Vibe</button>
+        </div>
+        <div class="therm-card">
+          <div class="therm-hdr"><span class="therm-title">🌡️ Joy Thermometer</span><span class="therm-date" id="therm-date">11 Apr</span></div>
+          <div class="therm-body">
+            <div class="therm-visual">
+              <div class="therm-tube"><div class="therm-fill" id="therm-fill" style="height:0%"></div><div class="therm-shine"></div></div>
+              <div class="therm-bulb-wrap"><div class="therm-bulb" id="therm-bulb"></div></div>
+            </div>
+            <div class="therm-scale">
+              <div class="therm-mark" id="tm-4"><div class="therm-tick"></div><span class="therm-mark-lbl">Peak Joy 💛</span></div>
+              <div class="therm-mark" id="tm-3"><div class="therm-tick"></div><span class="therm-mark-lbl">Radiant 🔥</span></div>
+              <div class="therm-mark" id="tm-2"><div class="therm-tick"></div><span class="therm-mark-lbl">Glowing 🌟</span></div>
+              <div class="therm-mark" id="tm-1"><div class="therm-tick"></div><span class="therm-mark-lbl">Warming ☀️</span></div>
+              <div class="therm-mark active" id="tm-0"><div class="therm-tick"></div><span class="therm-mark-lbl">Spark 🌱</span></div>
+            </div>
+            <div class="therm-right">
+              <div class="therm-score-row"><span class="therm-score-num" id="therm-score">0</span><span class="therm-score-unit">/100</span></div>
+              <div class="therm-level-name" id="therm-level">Spark Starting 🌱</div>
+              <div class="therm-level-msg" id="therm-msg">Light your inner flame. Do one joyful thing today.</div>
+              <input type="range" style="width:100%;margin-top:8px;-webkit-appearance:none;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ro),var(--au2),var(--em));outline:none;cursor:pointer" min="0" max="100" value="0" id="joy-slider" oninput="updateJoy(this.value)">
+              <div class="joy-mood-row" style="margin-top:8px">
+                <button class="joy-mood-btn active" onclick="selectMood(this)">😔</button>
+                <button class="joy-mood-btn" onclick="selectMood(this)">😐</button>
+                <button class="joy-mood-btn" onclick="selectMood(this)">🙂</button>
+                <button class="joy-mood-btn" onclick="selectMood(this)">😄</button>
+                <button class="joy-mood-btn" onclick="selectMood(this)">🤩</button>
+              </div>
+              <div class="joy-tags-row" style="margin-top:6px">
+                <span class="joy-tag" style="background:rgba(21,168,84,0.1);color:var(--em);border-color:rgba(21,168,84,0.22)" onclick="toggleJoyTag(this,'em')">🧘 Calm</span>
+                <span class="joy-tag" style="background:rgba(26,111,196,0.09);color:var(--sa);border-color:rgba(26,111,196,0.20)" onclick="toggleJoyTag(this,'sa')">💡 Focused</span>
+                <span class="joy-tag" style="background:rgba(232,84,122,0.09);color:var(--ro);border-color:rgba(232,84,122,0.18)" onclick="toggleJoyTag(this,'ro')">❤️ Grateful</span>
+                <span class="joy-tag" style="background:rgba(196,152,32,0.09);color:var(--au);border-color:rgba(196,152,32,0.20)" onclick="toggleJoyTag(this,'au')">⚡ Energised</span>
+              </div>
+            </div>
+          </div>
+          <div class="therm-week" id="therm-week"></div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;color:var(--t1);margin-bottom:8px;">Daily Habits</div>
+          <div class="habit-row"><div class="habit-chip" onclick="toggleHabit(this,'💧 Hydrate')">💧 Hydrate</div><div class="habit-chip done" onclick="toggleHabit(this,'🏃 Move')">🏃 Move</div><div class="habit-chip done" onclick="toggleHabit(this,'🥗 Nourish')">🥗 Nourish</div><div class="habit-chip" onclick="toggleHabit(this,'😴 Sleep 8h')">😴 Sleep 8h</div><div class="habit-chip done" onclick="toggleHabit(this,'🧘 Breathe')">🧘 Breathe</div><div class="habit-chip" onclick="toggleHabit(this,'📖 Read')">📖 Read</div></div>
+        </div>
+        <div class="je-card" id="je-card-section">
+          <div class="je-card-hdr">✍️ Joy Journal</div>
+          <textarea class="je-ta" id="je-ta" placeholder="What's on your mind today? Reflect, celebrate… 🌿" oninput="jeCount()"></textarea>
+          <div class="je-footer"><span class="je-count" id="je-count">0 / 500</span><button class="je-save" onclick="jeSave()">Save ✨</button></div>
+        </div>
+        <div class="sec-title" style="margin-top:2px">📒 Journal Entries</div>
+        <div class="je-entries" id="je-entries"><div style="padding:8px 0;font-size:11px;font-style:italic;color:var(--t3)">Saved entries appear here…</div></div>
+      </div>
+
+      <!-- THERAPY TAB HEADER -->
+      <div class="tab-header" id="tab-therapy-header" onclick="toggleTab('therapy')">
+        <div class="tab-title">🎨 Therapy</div>
+        <div class="tab-chev">▾</div>
+      </div>
+      <div class="tab-content" id="tab-therapy-content">
+        <div class="th-cat-tabs">
+          <button class="th-cat-btn active" id="th-music-btn" onclick="switchTherapyCat('music')">🎵 Music</button>
+          <button class="th-cat-btn" id="th-art-btn" onclick="switchTherapyCat('art')">🎨 Art</button>
+          <button class="th-cat-btn" id="th-diamond-btn" onclick="switchTherapyCat('diamond')">💎 Diamond</button>
+          <button class="th-cat-btn" id="th-jigsaw-btn" onclick="switchTherapyCat('jigsaw')">🧩 Jigsaw</button>
+        </div>
+
+        <!-- MUSIC PANEL -->
+        <div class="th-panel active" id="th-music">
+          <div class="th-music-hero">
+            <div class="th-freq-title">432hz Healing Frequency</div>
+            <div class="th-freq-desc">🧘 Deep calm & stress release</div>
+            <div class="th-progress"><div class="th-progress-fill"></div></div>
+            <div class="th-controls">
+              <button class="th-ctrl-btn" onclick="showToast('⏮️ Rewind')">⏮️</button>
+              <button class="th-ctrl-btn play" onclick="showToast('▶️ Playing...')">▶️</button>
+              <button class="th-ctrl-btn" onclick="showToast('⏭️ Skip')">⏭️</button>
+            </div>
+          </div>
+          <div class="th-sounds-grid">
+            <div class="th-sound-card active" onclick="selectSound(this)"><span class="th-sound-icon">🎵</span><div class="th-sound-name">432hz</div><div class="th-sound-desc">Deep calm</div></div>
+            <div class="th-sound-card" onclick="selectSound(this)"><span class="th-sound-icon">🌊</span><div class="th-sound-name">Ocean</div><div class="th-sound-desc">Stress relief</div></div>
+            <div class="th-sound-card" onclick="selectSound(this)"><span class="th-sound-icon">🌧️</span><div class="th-sound-name">Rain</div><div class="th-sound-desc">Focus & sleep</div></div>
+            <div class="th-sound-card" onclick="selectSound(this)"><span class="th-sound-icon">🔔</span><div class="th-sound-name">Binaural</div><div class="th-sound-desc">Meditation</div></div>
+            <div class="th-sound-card" onclick="selectSound(this)"><span class="th-sound-icon">🎻</span><div class="th-sound-name">Classical</div><div class="th-sound-desc">Mood lift</div></div>
+            <div class="th-sound-card" onclick="selectSound(this)"><span class="th-sound-icon">🥁</span><div class="th-sound-name">Drums</div><div class="th-sound-desc">Energy boost</div></div>
+          </div>
+          <div class="th-benefits">
+            <div class="th-benefits-title">🎵 Music Therapy Benefits</div>
+            <div class="th-benefits-text">432hz music reduces cortisol, lowers blood pressure, and activates the parasympathetic nervous system within 7–15 minutes.</div>
+          </div>
+        </div>
+
+        <!-- ART PANEL -->
+        <div class="th-panel" id="th-art">
+          <div class="th-art-card">
+            <span class="th-art-icon">🎨</span>
+            <div class="th-art-title">Art Expression</div>
+            <div class="th-art-desc">Create without judgment. Let your emotions flow through colors and forms.</div>
+            <button class="th-art-btn" onclick="showToast('🎨 Drawing Canvas opened!')">Start Drawing Canvas 🎨</button>
+          </div>
+        </div>
+
+        <!-- DIAMOND PANEL -->
+        <div class="th-panel" id="th-diamond">
+          <div class="th-art-card">
+            <span class="th-art-icon">💎</span>
+            <div class="th-art-title">Diamond Meditation</div>
+            <div class="th-art-desc">Explore the geometric beauty of diamonds. Focus on clarity, brilliance, and transformation.</div>
+            <button class="th-art-btn" onclick="showToast('💎 Diamond Meditation started!')">Begin Meditation 💎</button>
+          </div>
+        </div>
+
+        <!-- JIGSAW PANEL -->
+        <div class="th-panel" id="th-jigsaw">
+          <div class="th-art-card">
+            <span class="th-art-icon">🧩</span>
+            <div class="th-art-title">Jigsaw Puzzle</div>
+            <div class="th-art-desc">Mindful puzzle solving. Piece together your thoughts and find inner harmony.</div>
+            <button class="th-art-btn" onclick="showToast('🧩 Puzzle challenge started!')">Start Puzzle 🧩</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEALTH PROTOCOL TAB HEADER -->
+      <div class="tab-header" id="tab-health-header" onclick="toggleTab('health')">
+        <div class="tab-title">🏋️ Health Protocol</div>
+        <div class="tab-chev">▾</div>
+      </div>
+      <div class="tab-content" id="tab-health-content">
+        <div class="hp-hero">
+          <div class="hp-hero-label">// FASTING WINDOW</div>
+          <div class="hp-hero-time" id="hp-fast-timer">16:00</div>
+          <div class="hp-strip" id="hp-health-strip-row"></div>
+          <div class="hp-edit-btn" id="hp-health-hero-edit-btn">✏️ Edit Stats</div>
+        </div>
+        <div class="hp-edit-panel" id="hp-health-hero-panel">
+          <div class="hp-ep-label">// EDIT HEALTH STATS</div>
+          <div id="hp-health-stats-editor"></div>
+          <div class="hp-ep-actions">
+            <button class="hp-ep-btn hp-ep-cancel" id="hp-hhs-cancel">Cancel</button>
+            <button class="hp-ep-btn hp-ep-save" id="hp-hhs-save">Save</button>
+          </div>
+        </div>
+
+        <!-- ROUTINE SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-routine" onclick="hpToggleSec('routine')">
+          <div class="hp-sec-title">Morning Routine</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-add-btn" id="hp-routine-add-btn" onclick="event.stopPropagation()">+ Add</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-routine">
+          <div class="hp-routine-list" id="hp-routine-list"></div>
+          <div class="hp-edit-panel" id="hp-routine-panel">
+            <div class="hp-ep-label" id="hp-routine-panel-label">// NEW ROUTINE ITEM</div>
+            <div class="hp-ep-row">
+              <input class="hp-ep-input" id="hp-ri-icon-input" style="width:52px;text-align:center;font-size:18px;flex-shrink:0" value="⚡" maxlength="2"/>
+              <input class="hp-ep-input" id="hp-ri-name-input" placeholder="Activity name…" style="flex:1"/>
+            </div>
+            <input class="hp-ep-input" id="hp-ri-time-input" placeholder="Time · duration (e.g. 06:00 · 15 min)" style="margin-top:7px"/>
+            <div class="hp-ep-actions">
+              <button class="hp-ep-btn hp-ep-cancel" id="hp-ri-cancel">Cancel</button>
+              <button class="hp-ep-btn hp-ep-save" id="hp-ri-save">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUPPLEMENT SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-supp" onclick="hpToggleSec('supp')">
+          <div class="hp-sec-title">Supplement Stack</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-add-btn" id="hp-supp-add-btn" onclick="event.stopPropagation()">+ Add</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-supp">
+          <div class="hp-supp-grid" id="hp-supp-grid"></div>
+          <div class="hp-edit-panel" id="hp-supp-panel">
+            <div class="hp-ep-label" id="hp-supp-panel-label">// NEW SUPPLEMENT</div>
+            <div class="hp-ep-row">
+              <input class="hp-ep-input" id="hp-sp-icon" style="width:52px;text-align:center;font-size:18px;flex-shrink:0" value="💊"/>
+              <input class="hp-ep-input" id="hp-sp-name" placeholder="Supplement name…" style="flex:1"/>
+            </div>
+            <input class="hp-ep-input" id="hp-sp-dose" placeholder="Dose (e.g. 500 mg)" style="margin-top:7px"/>
+            <div class="hp-ep-actions">
+              <button class="hp-ep-btn hp-ep-cancel" id="hp-sp-cancel">Cancel</button>
+              <button class="hp-ep-btn hp-ep-save" id="hp-sp-save">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXERCISE SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-ex" onclick="hpToggleSec('ex')">
+          <div class="hp-sec-title">Exercise Stack</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-add-btn" id="hp-ex-add-btn" onclick="event.stopPropagation()">+ Add</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-ex">
+          <div class="hp-ex-grid" id="hp-exercise-grid"></div>
+          <div class="hp-edit-panel" id="hp-ex-panel">
+            <div class="hp-ep-label" id="hp-ex-panel-label">// NEW EXERCISE</div>
+            <div class="hp-ep-row">
+              <input class="hp-ep-input" id="hp-ex-icon" style="width:52px;text-align:center;font-size:18px;flex-shrink:0" value="🏋️"/>
+              <input class="hp-ep-input" id="hp-ex-name" placeholder="Exercise name…" style="flex:1"/>
+            </div>
+            <div class="hp-ep-row" style="margin-top:7px">
+              <input class="hp-ep-input" id="hp-ex-detail" placeholder="Detail (e.g. 30-40 min)" style="flex:1"/>
+              <input class="hp-ep-input" id="hp-ex-freq" placeholder="Freq (e.g. 3x/wk)" style="flex:1"/>
+            </div>
+            <div class="hp-ep-actions">
+              <button class="hp-ep-btn hp-ep-cancel" id="hp-ep-cancel-ex">Cancel</button>
+              <button class="hp-ep-btn hp-ep-save" id="hp-ep-save-ex">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEAL SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-meal" onclick="hpToggleSec('meal')">
+          <div class="hp-sec-title">Meal Stack</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-add-btn" id="hp-meal-add-btn" onclick="event.stopPropagation()">+ Add</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-meal">
+          <div class="hp-meal-list" id="hp-meal-list"></div>
+          <div class="hp-edit-panel" id="hp-meal-panel">
+            <div class="hp-ep-label" id="hp-meal-panel-label">// NEW MEAL</div>
+            <div class="hp-ep-row">
+              <input class="hp-ep-input" id="hp-mp-icon" style="width:52px;text-align:center;font-size:18px;flex-shrink:0" value="🍳"/>
+              <input class="hp-ep-input" id="hp-mp-name" placeholder="Meal name…" style="flex:1"/>
+            </div>
+            <div class="hp-ep-row" style="margin-top:7px">
+              <input class="hp-ep-input" id="hp-mp-macro" placeholder="Macro (e.g. Hi-Protein)" style="flex:1"/>
+              <input class="hp-ep-input" id="hp-mp-time" placeholder="Time (e.g. 11:00)" style="flex:1"/>
+            </div>
+            <div class="hp-ep-row" style="margin-top:7px">
+              <input class="hp-ep-input" id="hp-mp-kcal" placeholder="kcal" type="number" style="flex:1"/>
+              <input class="hp-ep-input" id="hp-mp-protein" placeholder="Protein g" type="number" style="flex:1"/>
+            </div>
+            <div class="hp-ep-actions">
+              <button class="hp-ep-btn hp-ep-cancel" id="hp-mp-cancel">Cancel</button>
+              <button class="hp-ep-btn hp-ep-save" id="hp-mp-save">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CALORIE TRACKER SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-cals" onclick="hpToggleSec('cals')">
+          <div class="hp-sec-title">Calorie Tracker</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-cal-toggle" id="hp-calorie-toggle" onclick="event.stopPropagation()">🔥 Cals</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-cals">
+          <div class="hp-cal-section" id="hp-calorie-bar-section" style="display:none">
+            <div class="hp-cal-bar-wrap">
+              <div class="hp-cal-row">
+                <span class="hp-cal-label">TODAY</span>
+                <span class="hp-cal-val" id="hp-cal-today-val">0 / 2400 kcal</span>
+              </div>
+              <div class="hp-cal-track"><div class="hp-cal-fill" id="hp-cal-fill" style="width:0%"></div></div>
+              <div class="hp-cal-row" style="margin-top:7px">
+                <span class="hp-cal-label">PROTEIN</span>
+                <span class="hp-cal-val" id="hp-cal-protein-val" style="color:#ffb300">0 / 180g</span>
+              </div>
+            </div>
+            <div class="hp-cal-log-list" id="hp-cal-log-list"></div>
+          </div>
+        </div>
+
+        <!-- MEAL PREP SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-mealprep" onclick="hpToggleSec('mealprep')" style="margin-top:6px">
+          <div class="hp-sec-title">Meal Prep Planner</div>
+          <span class="hp-sec-chev">▾</span>
+        </div>
+        <div class="hp-sec-body" id="body-mealprep">
+          <div class="hp-mealprep-wrap">
+            <div class="hp-mealprep-card">
+              <div class="hp-mealprep-title">// WEEKLY MEAL PLAN</div>
+              <div class="hp-mealprep-days" id="hp-mealprep-days"></div>
+              <div class="hp-mealprep-slots" id="hp-mealprep-slots">
+                <div class="hp-mealprep-slot"><span class="hp-mealprep-slot-time">06:00</span><span class="hp-mealprep-slot-name">Fasting Window</span><span class="hp-mealprep-slot-tag">16:8</span></div>
+                <div class="hp-mealprep-slot"><span class="hp-mealprep-slot-time">11:00</span><span class="hp-mealprep-slot-name">Break-Fast Meal</span><span class="hp-mealprep-slot-tag">Hi-Protein</span></div>
+                <div class="hp-mealprep-slot"><span class="hp-mealprep-slot-time">15:00</span><span class="hp-mealprep-slot-name">Afternoon Fuel</span><span class="hp-mealprep-slot-tag">Hi-Fat</span></div>
+                <div class="hp-mealprep-slot"><span class="hp-mealprep-slot-time">18:00</span><span class="hp-mealprep-slot-name">Dinner</span><span class="hp-mealprep-slot-tag">Complete</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHOPPING LIST SECTION -->
+        <div class="hp-sec-hdr collapsible" id="hdr-shop" onclick="hpToggleSec('shop')" style="margin-top:6px">
+          <div class="hp-sec-title">Shopping List</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="hp-add-btn" id="hp-shop-add-btn" onclick="event.stopPropagation()">+ Add Item</div>
+            <span class="hp-sec-chev">▾</span>
+          </div>
+        </div>
+        <div class="hp-sec-body" id="body-shop">
+          <div class="hp-shop-summary-row">
+            <div class="hp-shop-count" id="hp-shop-count">// 0 ITEMS</div>
+            <div class="hp-shop-clear" id="hp-shop-clear">Clear Checked</div>
+          </div>
+          <div class="hp-shop-list-wrap" id="hp-shop-list"></div>
+          <div class="hp-edit-panel" id="hp-shop-panel">
+            <div class="hp-ep-label">// ADD TO SHOPPING LIST</div>
+            <div class="hp-ep-row">
+              <input class="hp-ep-input" id="hp-shop-item-name" placeholder="Item name…" style="flex:2"/>
+              <input class="hp-ep-input" id="hp-shop-item-qty" placeholder="Qty" style="flex:1"/>
+            </div>
+            <div class="hp-ep-actions">
+              <button class="hp-ep-btn hp-ep-cancel" id="hp-shop-cancel">Cancel</button>
+              <button class="hp-ep-btn hp-ep-save" id="hp-shop-save">Add to List</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:24px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const JOY_LEVELS=[
+  {name:'Spark Starting 🌱',msg:'Light your inner flame. Do one joyful thing today.',mark:'tm-0'},
+  {name:'Warming Up ☀️',msg:'You are slowly rekindling your spark.',mark:'tm-1'},
+  {name:'Glowing 🌟',msg:'Shining brightly! You are feeling more alive.',mark:'tm-2'},
+  {name:'Radiant 🔥',msg:'Absolutely glowing! Joy is flowing through you.',mark:'tm-3'},
+  {name:'Peak Joy 💛',msg:'You have reached peak joy! Celebrate this moment!',mark:'tm-4'}
+];
+
+let currentTab='joy';
+
+function toggleTab(tab){
+  let headers={joy:'tab-joy-header',therapy:'tab-therapy-header',health:'tab-health-header'};
+  let contents={joy:'tab-joy-content',therapy:'tab-therapy-content',health:'tab-health-content'};
+  
+  if(currentTab===tab){
+    document.getElementById(headers[tab]).classList.toggle('active');
+    document.getElementById(contents[tab]).classList.toggle('collapsed');
+  }else{
+    document.getElementById(headers[currentTab]).classList.remove('active');
+    document.getElementById(contents[currentTab]).classList.add('collapsed');
+    document.getElementById(headers[tab]).classList.add('active');
+    document.getElementById(contents[tab]).classList.remove('collapsed');
+    currentTab=tab;
+    if(tab==='health')hpRenderAll();
+  }
+}
+
+function selectSound(el){
+  document.querySelectorAll('.th-sound-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  showToast('🎵 '+el.querySelector('.th-sound-name').textContent+' selected');
+}
+
+function switchTherapyCat(cat){
+  var cats=['music','art','diamond','jigsaw'];
+  cats.forEach(function(c){
+    document.getElementById('th-'+c+'-btn').classList.toggle('active',c===cat);
+    document.getElementById('th-'+c).classList.toggle('active',c===cat);
+  });
+}
+
+function updateJoy(val){
+  val=parseInt(val);
+  document.getElementById('therm-score').textContent=val;
+  var pct=val/100,li=Math.min(Math.floor(pct*5),4);
+  var level=JOY_LEVELS[li];
+  document.getElementById('therm-level').textContent=level.name;
+  document.getElementById('therm-msg').textContent=level.msg;
+  document.getElementById('therm-fill').style.height=(pct*100)+'%';
+  var color=val<20?'#E8A89C':val<40?'#F4C95D':val<60?'#FFD700':val<80?'#E8B830':'#15A854';
+  document.getElementById('therm-bulb').style.background='linear-gradient(135deg,'+color+',#F4C95D)';
+  document.getElementById('therm-score').style.color=val<25?'var(--ro)':val<60?'var(--au2)':'var(--em)';
+  ['tm-0','tm-1','tm-2','tm-3','tm-4'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  document.getElementById(level.mark).classList.add('active');
+  var resVal=Math.max(val,30);
+  document.getElementById('res-fill').style.width=resVal+'%';
+  document.getElementById('res-pct').textContent=resVal+'%';
+}
+
+function selectMood(btn){document.querySelectorAll('.joy-mood-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');}
+
+function toggleJoyTag(el,c){
+  el.classList.toggle('active');
+  var bgs={em:'rgba(21,168,84,0.1)',sa:'rgba(26,111,196,0.09)',ro:'rgba(232,84,122,0.09)',au:'rgba(196,152,32,0.09)'};
+  var fgs={em:'var(--em)',sa:'var(--sa)',ro:'var(--ro)',au:'var(--au)'};
+  var a=el.classList.contains('active');
+  el.style.background=a?fgs[c]:bgs[c];
+  el.style.color=a?'#fff':fgs[c];
+}
+
+function toggleHabit(el,name){
+  el.classList.toggle('done');
+  showToast(el.classList.contains('done')?name+' done! +50 XP ✅':name+' unmarked');
+}
+
+(function(){
+  var vals=[47,22,20,29,27,40,0];
+  var row=document.getElementById('therm-week');
+  for(var i=0;i<7;i++){
+    var d=document.createElement('div');d.className='therm-wday';
+    var barH=vals[i]?Math.max(vals[i]/100*28,3):0;
+    d.innerHTML='<div class="therm-wbar-wrap"><div class="therm-wbar" style="height:'+barH+'px"></div></div><div class="therm-wlbl">'+DAY[i].slice(0,1)+'</div><div class="therm-wval">'+(vals[i]||'—')+'</div>';
+    row.appendChild(d);
+  }
+})();
+
+var _jeEntries=[];
+function jeCount(){var ta=document.getElementById('je-ta');document.getElementById('je-count').textContent=(ta?ta.value.length:0)+' / 500';}
+function jeSave(){
+  var ta=document.getElementById('je-ta');
+  if(!ta||!ta.value.trim())return;
+  var d=new Date();
+  _jeEntries.unshift({id:Date.now(),date:fmtDate(d),time:d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes(),text:ta.value.trim()});
+  ta.value='';
+  jeCount();
+  renderJe();
+  showToast('Entry saved! 🌿');
+}
+function renderJe(){
+  var c=document.getElementById('je-entries');
+  if(!_jeEntries.length){
+    c.innerHTML='<div style="padding:8px 0;font-size:11px;font-style:italic;color:var(--t3)">Saved entries appear here…</div>';
+    return;
+  }
+  c.innerHTML=_jeEntries.map(function(e){
+    return'<div class="je-entry"><span class="je-entry-date">'+e.date+' · '+e.time+'</span><div class="je-entry-text">'+e.text.slice(0,150)+(e.text.length>150?'…':'')+'</div></div>';
+  }).join('');
+}
+renderJe();
+
+function fmtDate(d){
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate()+' '+months[d.getMonth()];
+}
+
+function showToast(msg){
+  var existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  var toast=document.createElement('div');
+  toast.className='toast';
+  toast.textContent=msg;
+  document.body.appendChild(toast);
+  setTimeout(function(){toast.remove();},3000);
+}
+
+// HEALTH PROTOCOL
+var _hpCollapsed={};
+function hpToggleSec(id){
+  var hdr=document.getElementById('hdr-'+id);
+  var body=document.getElementById('body-'+id);
+  if(!hdr||!body)return;
+  var isNowCollapsed=body.classList.toggle('collapsed');
+  hdr.classList.toggle('collapsed',isNowCollapsed);
+  _hpCollapsed[id]=isNowCollapsed;
+  try{localStorage.setItem('trip-hp-collapsed',JSON.stringify(_hpCollapsed));}catch(e){}
+}
+
+var hpHealthStats=[{val:'3',lbl:'Workouts/Wk'},{val:'7-9h',lbl:'Sleep'},{val:'Day 58',lbl:'Challenge'}];
+var hpRoutineItems=[
+  {id:1,icon:'☀️',name:'Rise & Sunlight',time:'06:00 · 15 min',done:true},
+  {id:2,icon:'💊',name:'Supplements Stack',time:'06:15',done:true},
+  {id:3,icon:'🧊',name:'Cold Plunge',time:'06:30 · 3 min',done:true},
+  {id:4,icon:'🫁',name:'4-7-8 Breathing',time:'07:00 · 5-10 min',done:false},
+  {id:5,icon:'🏋️',name:'Strength Training',time:'07:30 · 30-40 min',done:false},
+  {id:6,icon:'🌿',name:'Nature Walk',time:'08:30 · 20 min',done:false}
+];
+var hpRiEditId=null;
+var hpSuppItems=[
+  {id:1,icon:'🟢',name:'L-Methylfolate',dose:'400 mcg'},
+  {id:2,icon:'🔵',name:'Methylcobalamin',dose:'1000 mcg'},
+  {id:3,icon:'🟡',name:'Vitamin D3',dose:'Daily'},
+  {id:4,icon:'⚪',name:'Magnesium',dose:'Daily'},
+  {id:5,icon:'🟠',name:'Omega-3',dose:'Daily'},
+  {id:6,icon:'🟤',name:'Berberine',dose:'500 mg ×3'}
+];
+var hpSpEditId=null;
+var hpExItems=[
+  {id:1,icon:'🏋️',name:'Resistance Training',detail:'30-40 min',freq:'3× per week'},
+  {id:2,icon:'🧊',name:'Cold Plunge',detail:'3 min',freq:'Daily'},
+  {id:3,icon:'🌿',name:'Nature Walk',detail:'20 min',freq:'Daily'},
+  {id:4,icon:'🚶',name:'Post-Meal Walk',detail:'10 min',freq:'Daily'},
+  {id:5,icon:'🫁',name:'4-7-8 Breathing',detail:'5-10 min',freq:'Daily'},
+  {id:6,icon:'☀️',name:'Sunlight Exposure',detail:'15 min',freq:'Daily'}
+];
+var hpExEditId=null;
+var hpMealItems=[
+  {id:1,icon:'🍳',name:'Break-Fast Meal',macro:'Hi-Protein · Hi-Fat',time:'11:00',kcal:600,protein:45},
+  {id:2,icon:'🥩',name:'Afternoon Fuel',macro:'Hi-Protein · Hi-Fat',time:'14:00',kcal:700,protein:50},
+  {id:3,icon:'🥗',name:'Dinner',macro:'Hi-Protein · Lo-Carb',time:'18:00',kcal:800,protein:55},
+  {id:4,icon:'💧',name:'Hydrogen Water',macro:'Antioxidant',time:'AM/PM',kcal:0,protein:0},
+  {id:5,icon:'🚫',name:'Fasting Window',macro:'16:8 Protocol',time:'20:00',kcal:0,protein:0}
+];
+var hpMpEditId=null;
+var hpCalorieGoal=2400;
+var hpProteinGoal=180;
+var hpTodayLog=[];
+var hpCalorieBarVisible=false;
+
+function hpPad(n){return String(n).padStart(2,'0');}
+
+(function hpFastTimer(){
+  var FAST_HOURS=16;
+  var el=document.getElementById('hp-fast-timer');
+  function tick(){
+    var now=new Date();
+    var midnight=new Date(now);midnight.setHours(0,0,0,0);
+    var sinceM=now-midnight;
+    var fastMs=FAST_HOURS*3600000;
+    var rem=fastMs-sinceM;
+    if(!el)return;
+    if(rem<=0){el.textContent='WINDOW OPEN';el.style.color='#ffb300';}
+    else{var h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000);el.textContent=hpPad(h)+':'+hpPad(m);}
+  }
+  tick();setInterval(tick,60000);
+})();
+
+function hpRenderHealthStrip(){
+  var el=document.getElementById('hp-health-strip-row');if(!el)return;
+  el.innerHTML=hpHealthStats.map(function(s){return '<div class="hp-chip"><div class="hp-chip-val">'+s.val+'</div><div class="hp-chip-lbl">'+s.lbl+'</div></div>';}).join('');
+}
+
+function hpRenderStatsEditor(){
+  var el=document.getElementById('hp-health-stats-editor');if(!el)return;
+  el.innerHTML=hpHealthStats.map(function(s,i){
+    return '<div class="hp-ep-row" style="margin-bottom:7px"><input class="hp-ep-input" style="width:80px;flex-shrink:0" value="'+s.val+'" id="hp-hse-val-'+i+'" placeholder="Value"/><input class="hp-ep-input" value="'+s.lbl+'" id="hp-hse-lbl-'+i+'" placeholder="Label" style="flex:1"/><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#5a6472;flex-shrink:0" onclick="hpRemoveStat('+i+')">✕</div></div>';
+  }).join('')+'<div class="hp-add-btn" style="display:inline-block;margin-top:4px" onclick="hpAddStat()">+ Stat</div>';
+}
+function hpAddStat(){hpHealthStats.push({val:'—',lbl:'Stat'});hpRenderStatsEditor();}
+function hpRemoveStat(i){hpHealthStats.splice(i,1);hpRenderStatsEditor();}
+
+function hpRenderRoutine(){
+  var el=document.getElementById('hp-routine-list');if(!el)return;
+  el.innerHTML=hpRoutineItems.map(function(r){
+    return '<div class="hp-routine-item'+(r.done?' done':'')+'" data-rid="'+r.id+'"><div class="hp-ri-check" onclick="hpToggleRoutine('+r.id+')">'+(r.done?'✓':'')+'</div><div class="hp-ri-icon">'+r.icon+'</div><div class="hp-ri-info" onclick="hpToggleRoutine('+r.id+')"><div class="hp-ri-name">'+r.name+'</div><div class="hp-ri-time">'+r.time+'</div></div><div class="hp-ri-actions"><div class="hp-ri-btn" onclick="hpOpenEditRoutine('+r.id+')">✏️</div><div class="hp-ri-btn" onclick="hpDeleteRoutine('+r.id+')">🗑️</div></div></div>';
+  }).join('');
+}
+
+function hpRenderSupps(){
+  var el=document.getElementById('hp-supp-grid');if(!el)return;
+  el.innerHTML=hpSuppItems.map(function(s){
+    return '<div class="hp-supp-card"><div class="hp-supp-icon">'+s.icon+'</div><div class="hp-supp-name">'+s.name+'</div><div class="hp-supp-dose">'+s.dose+'</div><div class="hp-supp-actions"><div class="hp-supp-btn" onclick="hpOpenEditSupp('+s.id+')">✏️ Edit</div><div class="hp-supp-btn" onclick="hpDeleteSupp('+s.id+')" style="color:#ff5252">✕ Del</div></div></div>';
+  }).join('');
+}
+
+function hpRenderExercise(){
+  var el=document.getElementById('hp-exercise-grid');if(!el)return;
+  el.innerHTML=hpExItems.map(function(e){
+    return '<div class="hp-ex-card"><div class="hp-ex-icon">'+e.icon+'</div><div class="hp-ex-info"><div class="hp-ex-name">'+e.name+'</div><div class="hp-ex-meta">'+e.detail+' · '+e.freq+'</div></div><div class="hp-ri-btn" onclick="hpOpenEditEx('+e.id+')">✏️</div><div class="hp-ri-btn" onclick="hpDeleteEx('+e.id+')" style="color:#ff5252">✕</div></div>';
+  }).join('');
+}
+
+function hpRenderMeals(){
+  var el=document.getElementById('hp-meal-list');if(!el)return;
+  el.innerHTML=hpMealItems.map(function(m){
+    return '<div class="hp-meal-card"><div class="hp-meal-icon">'+m.icon+'</div><div class="hp-meal-info"><div class="hp-meal-name">'+m.name+'</div><div class="hp-meal-meta">'+m.macro+'</div><div class="hp-meal-time">'+m.time+(m.kcal?' · '+m.kcal+' kcal':'')+'</div></div><div class="hp-ri-btn" onclick="hpOpenEditMeal('+m.id+')">✏️</div><div class="hp-ri-btn" onclick="hpDeleteMeal('+m.id+')" style="color:#ff5252">✕</div></div>';
+  }).join('');
+}
+
+function hpToggleRoutine(id){var r=hpRoutineItems.find(function(x){return x.id===id;});if(r){r.done=!r.done;hpRenderRoutine();hpSaveState();}}
+function hpOpenEditRoutine(id){var r=hpRoutineItems.find(function(x){return x.id===id;});if(!r)return;hpRiEditId=id;document.getElementById('hp-ri-icon-input').value=r.icon;document.getElementById('hp-ri-name-input').value=r.name;document.getElementById('hp-ri-time-input').value=r.time;document.getElementById('hp-routine-panel-label').textContent='// EDIT ROUTINE ITEM';document.getElementById('hp-routine-panel').classList.add('open');}
+function hpDeleteRoutine(id){hpRoutineItems=hpRoutineItems.filter(function(x){return x.id!==id;});hpRenderRoutine();hpSaveState();}
+
+(document.getElementById('hp-routine-add-btn')||{addEventListener:function(){}}).addEventListener('click',function(){hpRiEditId=null;document.getElementById('hp-ri-icon-input').value='⚡';document.getElementById('hp-ri-name-input').value='';document.getElementById('hp-ri-time-input').value='';document.getElementById('hp-routine-panel-label').textContent='// NEW ROUTINE ITEM';document.getElementById('hp-routine-panel').classList.add('open');document.getElementById('hp-ri-name-input').focus();});
+(document.getElementById('hp-ri-cancel')||{addEventListener:function(){}}).addEventListener('click',function(){document.getElementById('hp-routine-panel').classList.remove('open');hpRiEditId=null;});
+(document.getElementById('hp-ri-save')||{addEventListener:function(){}}).addEventListener('click',function(){var icon=document.getElementById('hp-ri-icon-input').value.trim()||'⚡';var name=document.getElementById('hp-ri-name-input').value.trim();var time=document.getElementById('hp-ri-time-input').value.trim();if(!name)return;if(hpRiEditId){var r=hpRoutineItems.find(function(x){return x.id===hpRiEditId;});if(r){r.icon=icon;r.name=name;r.time=time;}}else hpRoutineItems.push({id:Date.now(),icon:icon,name:name,time:time,done:false});document.getElementById('hp-routine-panel').classList.remove('open');hpRiEditId=null;hpRenderRoutine();hpSaveState();showToast('✓ Routine saved');});
+
+function hpOpenEditSupp(id){var s=hpSuppItems.find(function(x){return x.id===id;});if(!s)return;hpSpEditId=id;document.getElementById('hp-sp-icon').value=s.icon;document.getElementById('hp-sp-name').value=s.name;document.getElementById('hp-sp-dose').value=s.dose;document.getElementById('hp-supp-panel-label').textContent='// EDIT SUPPLEMENT';document.getElementById('hp-supp-panel').classList.add('open');}
+function hpDeleteSupp(id){hpSuppItems=hpSuppItems.filter(function(x){return x.id!==id;});hpRenderSupps();hpSaveState();}
+(document.getElementById('hp-supp-add-btn')||{addEventListener:function(){}}).addEventListener('click',function(){hpSpEditId=null;document.getElementById('hp-sp-icon').value='💊';document.getElementById('hp-sp-name').value='';document.getElementById('hp-sp-dose').value='';document.getElementById('hp-supp-panel-label').textContent='// NEW SUPPLEMENT';document.getElementById('hp-supp-panel').classList.add('open');document.getElementById('hp-sp-name').focus();});
+(document.getElementById('hp-sp-cancel')||{addEventListener:function(){}}).addEventListener('click',function(){document.getElementById('hp-supp-panel').classList.remove('open');hpSpEditId=null;});
+(document.getElementById('hp-sp-save')||{addEventListener:function(){}}).addEventListener('click',function(){var icon=document.getElementById('hp-sp-icon').value.trim()||'💊';var name=document.getElementById('hp-sp-name').value.trim();var dose=document.getElementById('hp-sp-dose').value.trim();if(!name)return;if(hpSpEditId){var s=hpSuppItems.find(function(x){return x.id===hpSpEditId;});if(s){s.icon=icon;s.name=name;s.dose=dose;}}else hpSuppItems.push({id:Date.now(),icon:icon,name:name,dose:dose});document.getElementById('hp-supp-panel').classList.remove('open');hpSpEditId=null;hpRenderSupps();hpSaveState();showToast('✓ Supplement saved');});
+
+function hpOpenEditEx(id){var e=hpExItems.find(function(x){return x.id===id;});if(!e)return;hpExEditId=id;document.getElementById('hp-ex-icon').value=e.icon;document.getElementById('hp-ex-name').value=e.name;document.getElementById('hp-ex-detail').value=e.detail;document.getElementById('hp-ex-freq').value=e.freq;document.getElementById('hp-ex-panel-label').textContent='// EDIT EXERCISE';document.getElementById('hp-ex-panel').classList.add('open');}
+function hpDeleteEx(id){hpExItems=hpExItems.filter(function(x){return x.id!==id;});hpRenderExercise();hpSaveState();}
+(document.getElementById('hp-ex-add-btn')||{addEventListener:function(){}}).addEventListener('click',function(){hpExEditId=null;document.getElementById('hp-ex-icon').value='🏋️';document.getElementById('hp-ex-name').value='';document.getElementById('hp-ex-detail').value='';document.getElementById('hp-ex-freq').value='';document.getElementById('hp-ex-panel-label').textContent='// NEW EXERCISE';document.getElementById('hp-ex-panel').classList.add('open');document.getElementById('hp-ex-name').focus();});
+(document.getElementById('hp-ep-cancel-ex')||{addEventListener:function(){}}).addEventListener('click',function(){document.getElementById('hp-ex-panel').classList.remove('open');hpExEditId=null;});
+(document.getElementById('hp-ep-save-ex')||{addEventListener:function(){}}).addEventListener('click',function(){var icon=document.getElementById('hp-ex-icon').value.trim()||'🏋️';var name=document.getElementById('hp-ex-name').value.trim();var detail=document.getElementById('hp-ex-detail').value.trim();var freq=document.getElementById('hp-ex-freq').value.trim();if(!name)return;if(hpExEditId){var e=hpExItems.find(function(x){return x.id===hpExEditId;});if(e){e.icon=icon;e.name=name;e.detail=detail;e.freq=freq;}}else hpExItems.push({id:Date.now(),icon:icon,name:name,detail:detail,freq:freq});document.getElementById('hp-ex-panel').classList.remove('open');hpExEditId=null;hpRenderExercise();hpSaveState();showToast('✓ Exercise saved');});
+
+function hpOpenEditMeal(id){var m=hpMealItems.find(function(x){return x.id===id;});if(!m)return;hpMpEditId=id;document.getElementById('hp-mp-icon').value=m.icon;document.getElementById('hp-mp-name').value=m.name;document.getElementById('hp-mp-macro').value=m.macro;document.getElementById('hp-mp-time').value=m.time;document.getElementById('hp-mp-kcal').value=m.kcal||'';document.getElementById('hp-mp-protein').value=m.protein||'';document.getElementById('hp-meal-panel-label').textContent='// EDIT MEAL';document.getElementById('hp-meal-panel').classList.add('open');}
+function hpDeleteMeal(id){hpMealItems=hpMealItems.filter(function(x){return x.id!==id;});hpRenderMeals();hpSaveState();}
+(document.getElementById('hp-meal-add-btn')||{addEventListener:function(){}}).addEventListener('click',function(){hpMpEditId=null;document.getElementById('hp-mp-icon').value='🍳';document.getElementById('hp-mp-name').value='';document.getElementById('hp-mp-macro').value='';document.getElementById('hp-mp-time').value='';document.getElementById('hp-mp-kcal').value='';document.getElementById('hp-mp-protein').value='';document.getElementById('hp-meal-panel-label').textContent='// NEW MEAL';document.getElementById('hp-meal-panel').classList.add('open');document.getElementById('hp-mp-name').focus();});
+(document.getElementById('hp-mp-cancel')||{addEventListener:function(){}}).addEventListener('click',function(){document.getElementById('hp-meal-panel').classList.remove('open');hpMpEditId=null;});
+(document.getElementById('hp-mp-save')||{addEventListener:function(){}}).addEventListener('click',function(){var icon=document.getElementById('hp-mp-icon').value.trim()||'🍳';var name=document.getElementById('hp-mp-name').value.trim();var macro=document.getElementById('hp-mp-macro').value.trim();var time=document.getElementById('hp-mp-time').value.trim();var kcal=parseInt(document.getElementById('hp-mp-kcal').value)||0;var protein=parseInt(document.getElementById('hp-mp-protein').value)||0;if(!name)return;if(hpMpEditId){var m=hpMealItems.find(function(x){return x.id===hpMpEditId;});if(m){m.icon=icon;m.name=name;m.macro=macro;m.time=time;m.kcal=kcal;m.protein=protein;}}else hpMealItems.push({id:Date.now(),icon:icon,name:name,macro:macro,time:time,kcal:kcal,protein:protein});document.getElementById('hp-meal-panel').classList.remove('open');hpMpEditId=null;hpRenderMeals();hpSaveState();showToast('✓ Meal saved');});
+
+(document.getElementById('hp-calorie-toggle')||{addEventListener:function(){}}).addEventListener('click',function(){hpCalorieBarVisible=!hpCalorieBarVisible;document.getElementById('hp-calorie-bar-section').style.display=hpCalorieBarVisible?'block':'none';});
+(document.getElementById('hp-health-hero-edit-btn')||{addEventListener:function(){}}).addEventListener('click',function(){hpRenderStatsEditor();document.getElementById('hp-health-hero-panel').classList.add('open');});
+(document.getElementById('hp-hhs-cancel')||{addEventListener:function(){}}).addEventListener('click',function(){document.getElementById('hp-health-hero-panel').classList.remove('open');});
+(document.getElementById('hp-hhs-save')||{addEventListener:function(){}}).addEventListener('click',function(){hpHealthStats=hpHealthStats.map(function(_,i){return{val:(document.getElementById('hp-hse-val-'+i)||{}).value||'',lbl:(document.getElementById('hp-hse-lbl-'+i)||{}).value||''};});document.getElementById('hp-health-hero-panel').classList.remove('open');hpRenderHealthStrip();hpSaveState();showToast('✓ Stats saved');});
+
+var HP_STATE_V=1;
+function hpCollectState(){return{_v:HP_STATE_V,hpHealthStats:hpHealthStats,hpRoutineItems:hpRoutineItems,hpSuppItems:hpSuppItems,hpExItems:hpExItems,hpMealItems:hpMealItems,hpTodayLog:hpTodayLog,hpCalorieGoal:hpCalorieGoal};}
+var _hpSaveTimer=null;
+function hpSaveState(){clearTimeout(_hpSaveTimer);_hpSaveTimer=setTimeout(function(){try{localStorage.setItem('trip-hp-state',JSON.stringify(hpCollectState()));}catch(e){}},400);}
+function hpLoadState(){try{var raw=localStorage.getItem('trip-hp-state');if(!raw)return;var s=JSON.parse(raw);if(!s||s._v!==HP_STATE_V)return;if(s.hpHealthStats&&s.hpHealthStats.length)hpHealthStats=s.hpHealthStats;if(s.hpRoutineItems&&s.hpRoutineItems.length)hpRoutineItems=s.hpRoutineItems;if(s.hpSuppItems&&s.hpSuppItems.length)hpSuppItems=s.hpSuppItems;if(s.hpExItems&&s.hpExItems.length)hpExItems=s.hpExItems;if(s.hpMealItems&&s.hpMealItems.length)hpMealItems=s.hpMealItems;if(s.hpTodayLog)hpTodayLog=s.hpTodayLog;if(s.hpCalorieGoal)hpCalorieGoal=s.hpCalorieGoal;}catch(e){}}
+function hpRenderAll(){try{hpRenderHealthStrip();}catch(e){}try{hpRenderRoutine();}catch(e){}try{hpRenderSupps();}catch(e){}try{hpRenderExercise();}catch(e){}try{hpRenderMeals();}catch(e){}try{hpRenderMealPrepDays();}catch(e){}}
+
+function hpRenderMealPrepDays(){var wrap=document.getElementById('hp-mealprep-days');if(!wrap)return;var HP_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];wrap.innerHTML=HP_DAYS.map(function(d,i){return '<div class="hp-mealday'+(i===0?' active':'')+'" onclick="hpSelectPrepDay('+i+')"><div class="hp-mealday-abbr">'+d+'</div><div class="hp-mealday-dot"></div></div>';}).join('');}
+window.hpSelectPrepDay=function(i){hpRenderMealPrepDays();};
+
+hpRenderAll();
+setTimeout(function(){hpLoadState();hpRenderAll();},150);
+
+setInterval(function(){var now=new Date();var h=now.getHours(),m=now.getMinutes();document.getElementById('sbar-time').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;},60000);
+
+document.getElementById('therm-date').textContent=fmtDate(new Date());
+</script>
+</body>
+</html>
